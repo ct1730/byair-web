@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef1f7">
+<title>byAir — Bangkok → Surat Thani</title>
+<style>
+  :root{
+    --ink:#0f1420; --muted:#7b8496; --line:#e9ecf3;
+    --green:#12a150; --green-soft:#e7f7ee; --amber:#f2b705; --red:#e5484d;
+    --purple:#6c4cf1; --pink:#ff2e8a; --card:#ffffff; --bg:#eef1f7;
+    --shadow:0 10px 30px rgba(20,30,60,.08), 0 2px 6px rgba(20,30,60,.04);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #dfe6f5 0%, #eef1f7 55%, #e9ecf3 100%);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink); min-height:100vh; display:flex; justify-content:center; align-items:flex-start;
+    padding:0; -webkit-font-smoothing:antialiased;
+  }
+  .app{
+    width:100%; max-width:430px; min-height:100vh; background:#f7f8fc;
+    position:relative; overflow-x:hidden; padding-bottom:36px;
+  }
+  @media (min-width:520px){
+    body{padding:24px 0}
+    .app{min-height:860px; border-radius:34px; box-shadow:0 30px 80px rgba(20,30,60,.22), 0 4px 14px rgba(20,30,60,.08); overflow:hidden}
+  }
+
+  /* ============ MAP HEADER ============ */
+  .hero{position:relative; height:240px; overflow:hidden; background:#e8efe6}
+  .hero svg.map{position:absolute; inset:0; width:100%; height:100%}
+  .hero::after{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(247,248,252,.72) 0%, rgba(247,248,252,0) 26%, rgba(247,248,252,0) 62%, #f7f8fc 100%);
+  }
+  .grab{
+    position:absolute; top:8px; left:50%; transform:translateX(-50%);
+    width:44px; height:5px; border-radius:99px; background:rgba(15,20,32,.18); z-index:3;
+  }
+  .topbar{
+    position:absolute; top:22px; left:0; right:0; z-index:4;
+    display:flex; align-items:flex-start; gap:10px; padding:0 14px;
+  }
+  .iconbtn{
+    flex:0 0 auto; width:38px; height:38px; border-radius:50%; border:0; cursor:pointer;
+    background:rgba(255,255,255,.86); backdrop-filter:blur(8px);
+    display:grid; place-items:center; color:#2b3245;
+    box-shadow:0 2px 8px rgba(20,30,60,.10); transition:transform .15s ease, background .15s ease;
+  }
+  .iconbtn:active{transform:scale(.93); background:#fff}
+  .titles{flex:1; padding-top:2px}
+  .route{font-size:19px; font-weight:800; letter-spacing:-.3px; line-height:1.15; text-shadow:0 1px 6px rgba(255,255,255,.9)}
+  .flightline{display:flex; align-items:center; gap:6px; margin-top:4px; font-size:13px; color:#3d4457; font-weight:600}
+  .airline-dot{
+    width:18px; height:18px; border-radius:5px; background:#fff; display:grid; place-items:center;
+    box-shadow:0 1px 4px rgba(20,30,60,.14);
+  }
+
+  /* plane on route */
+  @keyframes fly{0%{offset-distance:14%}100%{offset-distance:86%}}
+  .plane-o{position:absolute; offset-path:path("M 70 178 C 140 96, 250 96, 330 150"); offset-rotate:auto; animation:fly 9s ease-in-out infinite alternate; z-index:2}
+  .plane-o svg{display:block; filter:drop-shadow(0 3px 6px rgba(20,30,60,.25))}
+
+  /* ============ CARDS ============ */
+  main{position:relative; z-index:5; margin-top:-14px; padding:0 14px; display:flex; flex-direction:column; gap:12px}
+  .card{background:var(--card); border-radius:22px; box-shadow:var(--shadow); padding:16px 16px 18px}
+
+  /* check-in */
+  .ci-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px}
+  .ci-title{font-size:16px; font-weight:800; letter-spacing:-.2px}
+  .ci-sub{font-size:12.5px; color:var(--muted); font-weight:600; margin-top:3px}
+  .ci-sub b{color:#3d4457}
+  .ci-badge{font-size:11px; font-weight:800; color:var(--green); background:var(--green-soft); padding:4px 9px; border-radius:99px; white-space:nowrap}
+
+  .bar{position:relative; height:10px; margin:16px 2px 6px; border-radius:99px; overflow:visible; display:flex; gap:2px}
+  .seg{height:10px; border-radius:99px}
+  .seg.g{flex:52; background:linear-gradient(90deg,#1fbf6b,#3fd18a)}
+  .seg.y{flex:26; background:linear-gradient(90deg,#ffd23f,#ffc107)}
+  .seg.r{flex:16; background:linear-gradient(90deg,#ff7a59,#e5484d)}
+  .marker{
+    position:absolute; top:50%; left:0%; transform:translate(-50%,-50%);
+    width:26px; height:26px; border-radius:50%; background:#fff; border:2px solid var(--green);
+    display:grid; place-items:center; box-shadow:0 2px 6px rgba(20,30,60,.18);
+    transition:left .7s cubic-bezier(.2,.9,.25,1.05), border-color .3s ease; z-index:2;
+  }
+  .bar-labels{display:flex; justify-content:space-between; font-size:10.5px; color:#9aa2b2; font-weight:600; margin:8px 2px 0}
+  .ci-btn{
+    width:100%; margin-top:14px; border:0; cursor:pointer;
+    background:linear-gradient(180deg,#efeaff,#e6e0ff); color:#4b34c9;
+    font-size:14.5px; font-weight:800; padding:13px 16px; border-radius:99px;
+    box-shadow:inset 0 0 0 1px rgba(108,76,241,.14); transition:transform .12s ease, background .25s ease, color .25s ease;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .ci-btn:active{transform:scale(.985)}
+  .ci-btn.done{background:var(--green); color:#fff; box-shadow:0 8px 18px rgba(18,161,80,.28)}
+  .ci-undo{display:none; margin:9px auto 0; background:none; border:0; color:var(--muted); font-size:12px; font-weight:700; text-decoration:underline; cursor:pointer}
+  .ci-undo.show{display:block}
+
+  /* timeline */
+  .tl{position:relative; padding-left:0}
+  .stop{display:flex; gap:12px}
+  .stop .left{flex:0 0 104px}
+  .code{display:flex; align-items:center; gap:6px; font-size:15px; font-weight:800; letter-spacing:.2px}
+  .flag{font-size:12px; line-height:1}
+  .time{font-size:32px; font-weight:800; letter-spacing:-1px; color:var(--green); line-height:1.05; margin-top:6px; font-variant-numeric:tabular-nums}
+  .status{font-size:12.5px; font-weight:700; color:var(--green); margin-top:3px}
+  .status small{color:var(--muted); font-weight:600}
+  .stop .right{flex:1; padding-top:26px}
+  .airport{font-size:12.5px; color:#59617a; font-weight:600; line-height:1.3}
+  .badges{display:flex; gap:8px; margin-top:9px; flex-wrap:wrap}
+  .badge{
+    background:linear-gradient(180deg,#ffe066,#f7c531); color:#3a2c00;
+    border-radius:9px; padding:6px 9px; font-size:13px; font-weight:800;
+    display:inline-flex; align-items:center; gap:4px; box-shadow:0 2px 5px rgba(247,197,49,.35);
+    min-width:42px; justify-content:center;
+  }
+  .badge.dim{background:#f1f3f8; color:#7b8496; box-shadow:none}
+  .badge svg{display:block}
+  .term{font-size:11.5px; color:var(--muted); font-weight:600; margin-top:6px}
+
+  .leg{display:flex; align-items:center; gap:10px; padding:10px 0 10px 0; margin:2px 0}
+  .leg .rail{flex:0 0 12px; display:grid; place-items:center; gap:3px}
+  .dot{width:9px; height:9px; border-radius:50%; background:var(--green); box-shadow:0 0 0 4px rgba(18,161,80,.12)}
+  .dot.hollow{background:#fff; border:2px solid var(--green); box-shadow:none; width:10px; height:10px}
+  .dash{width:2px; flex:1; background:repeating-linear-gradient(180deg,#cfd6e4 0 4px,transparent 4px 8px); min-height:34px}
+  .leg .info{font-size:12px; color:var(--muted); font-weight:700; display:flex; align-items:center; gap:8px}
+  .leg .info b{color:#4a5266}
+  .leg .info .sep{opacity:.5}
+
+  /* notifications row */
+  .notify{
+    display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer;
+    background:#fff; border-radius:18px; box-shadow:var(--shadow); border:0; width:100%; text-align:left;
+    font-family:inherit; transition:transform .12s ease;
+  }
+  .notify:active{transform:scale(.99)}
+  .bell{width:34px; height:34px; border-radius:11px; background:#fff0f0; display:grid; place-items:center; flex:0 0 auto}
+  .notify .label{flex:1; font-size:14.5px; font-weight:700}
+  .notify .val{font-size:13px; color:var(--muted); font-weight:700}
+
+  /* predict */
+  .predict{
+    position:relative; overflow:hidden; border-radius:22px; padding:18px 16px 18px;
+    background:linear-gradient(135deg,#f1e9ff 0%, #f7e9fb 45%, #ffeaf4 100%);
+    box-shadow:var(--shadow);
+  }
+  .predict::before{
+    content:""; position:absolute; width:180px; height:180px; right:-50px; top:-70px; border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, rgba(255,46,138,.22), rgba(255,46,138,0) 70%);
+  }
+  .p-head{display:flex; align-items:center; justify-content:space-between; position:relative; z-index:1}
+  .p-label{font-size:12.5px; font-weight:800; color:var(--purple); letter-spacing:.2px}
+  .unlock{
+    border:0; cursor:pointer; background:linear-gradient(180deg,#ff4d9d,#ff2e8a); color:#fff;
+    font-size:12.5px; font-weight:800; padding:8px 16px; border-radius:99px;
+    box-shadow:0 6px 14px rgba(255,46,138,.32); transition:transform .12s ease;
+  }
+  .unlock:active{transform:scale(.95)}
+  .p-title{position:relative; z-index:1; font-size:19px; font-weight:800; letter-spacing:-.3px; margin-top:14px; line-height:1.25}
+  .p-desc{position:relative; z-index:1; font-size:13px; color:#6d6690; font-weight:600; margin-top:5px; line-height:1.4}
+  .prediction{display:none; position:relative; z-index:1; margin-top:14px; background:rgba(255,255,255,.75); border-radius:16px; padding:14px}
+  .prediction.show{display:block; animation:pop .28s ease both}
+  @keyframes pop{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+  .pr-top{display:flex; align-items:baseline; justify-content:space-between}
+  .pr-pct{font-size:26px; font-weight:800; letter-spacing:-.6px; color:var(--ink)}
+  .pr-pct small{font-size:12px; font-weight:700; color:var(--muted); letter-spacing:0}
+  .pr-verdict{font-size:12.5px; font-weight:800; color:var(--green)}
+  .pr-track{height:8px; border-radius:99px; background:#e6e2f2; margin-top:10px; overflow:hidden}
+  .pr-fill{height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#7c5cff,#ff2e8a); transition:width .8s cubic-bezier(.2,.9,.3,1)}
+  .pr-lines{margin-top:11px; display:grid; gap:6px; font-size:12px; color:#5b566f; font-weight:600}
+  .pr-lines span b{color:var(--ink)}
+  .pr-note{font-size:10.5px; color:#8d86a6; margin-top:9px; font-weight:600}
+
+  /* details */
+  details.details{background:#fff; border-radius:22px; box-shadow:var(--shadow); overflow:hidden}
+  details.details summary{
+    list-style:none; cursor:pointer; padding:16px; font-size:16px; font-weight:800;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  details.details summary::-webkit-details-marker{display:none}
+  .chev{transition:transform .25s ease; color:var(--muted)}
+  details[open] .chev{transform:rotate(180deg)}
+  .d-grid{padding:0 16px 16px; display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .d-item{background:#f7f8fc; border-radius:14px; padding:11px 12px}
+  .d-item .k{font-size:10.5px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.4px}
+  .d-item .v{font-size:14px; font-weight:800; margin-top:3px}
+
+  /* sheet + toast */
+  .scrim{position:fixed; inset:0; background:rgba(12,18,32,.42); opacity:0; pointer-events:none; transition:opacity .22s ease; z-index:40}
+  .scrim.show{opacity:1; pointer-events:auto}
+  .sheet{
+    position:fixed; left:50%; bottom:0; width:100%; max-width:430px; transform:translate(-50%,105%);
+    background:#fff; border-radius:26px 26px 0 0; padding:10px 18px 26px; z-index:41;
+    transition:transform .3s cubic-bezier(.2,.9,.25,1); box-shadow:0 -10px 40px rgba(20,30,60,.18);
+  }
+  .sheet.show{transform:translate(-50%,0)}
+  .sheet .grab2{width:42px; height:5px; border-radius:99px; background:#e2e6ef; margin:0 auto 14px}
+  .sheet h3{margin:0 0 12px; font-size:16px; font-weight:800}
+  .opt{
+    display:flex; align-items:center; gap:12px; padding:13px 14px; border-radius:14px; cursor:pointer;
+    border:1.5px solid var(--line); margin-bottom:8px; font-size:14px; font-weight:700;
+  }
+  .opt .radio{width:20px; height:20px; border-radius:50%; border:2px solid #cbd2e1; display:grid; place-items:center; flex:0 0 auto}
+  .opt.sel{border-color:var(--purple); background:#f6f2ff}
+  .opt.sel .radio{border-color:var(--purple)}
+  .opt.sel .radio::after{content:""; width:10px; height:10px; border-radius:50%; background:var(--purple)}
+  .opt .sub{margin-left:auto; font-size:11.5px; color:var(--muted); font-weight:600}
+
+  .toast{
+    position:fixed; left:50%; bottom:34px; transform:translate(-50%,20px); opacity:0; pointer-events:none;
+    background:#111827; color:#fff; font-size:12.5px; font-weight:700; padding:11px 16px; border-radius:99px;
+    transition:opacity .2s ease, transform .2s ease; z-index:60; white-space:nowrap; max-width:90vw;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:0s !important; animation-delay:0s !important; transition-duration:0s !important}
+    .plane-o{animation:none !important; offset-distance:40%}
+    .pr-fill{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ===== MAP HERO ===== -->
+  <div class="hero">
+    <svg class="map" viewBox="0 0 430 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#dcebf3"/><stop offset="1" stop-color="#e4f1f6"/>
+        </linearGradient>
+        <linearGradient id="land" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#eef4e6"/><stop offset="1" stop-color="#e6efdd"/>
+        </linearGradient>
+      </defs>
+      <rect width="430" height="240" fill="url(#sea)"/>
+      <!-- landmasses -->
+      <path d="M-10 0 H270 C255 28, 215 34, 205 58 C196 80, 214 96, 198 118 C180 142, 140 140, 120 160 C102 178, 96 212, 70 240 H-10 Z" fill="url(#land)"/>
+      <path d="M300 -10 H440 V150 C410 140, 392 120, 380 96 C366 68, 330 44, 300 26 Z" fill="url(#land)" opacity=".85"/>
+      <path d="M330 190 C360 176, 400 186, 440 176 V250 H330 C342 230, 336 206, 330 190 Z" fill="url(#land)" opacity=".7"/>
+      <!-- rivers -->
+      <path d="M120 0 C130 50, 170 70, 176 120 C182 166, 150 200, 156 240" fill="none" stroke="#cfe4ee" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M250 20 C246 60, 268 92, 258 132" fill="none" stroke="#cfe4ee" stroke-width="1.6" stroke-linecap="round"/>
+      <!-- roads -->
+      <g stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity=".95" fill="none">
+        <path d="M60 210 C120 190, 180 180, 240 130 C280 96, 320 70, 390 40"/>
+        <path d="M20 110 C90 100, 150 96, 210 70"/>
+        <path d="M150 230 C180 190, 220 170, 290 170 C330 170, 360 150, 400 120"/>
+        <path d="M110 40 C150 60, 190 90, 200 150"/>
+      </g>
+      <g stroke="#dfe6f0" stroke-width="1.4" stroke-linecap="round" fill="none">
+        <path d="M60 210 C120 190, 180 180, 240 130 C280 96, 320 70, 390 40"/>
+        <path d="M20 110 C90 100, 150 96, 210 70"/>
+        <path d="M150 230 C180 190, 220 170, 290 170 C330 170, 360 150, 400 120"/>
+      </g>
+      <!-- city dots + labels -->
+      <g font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="700" fill="#7c8a99">
+        <circle cx="152" cy="150" r="3" fill="#9fb0be"/><text x="160" y="154">Nakhon Sawan</text>
+        <circle cx="300" cy="64" r="3" fill="#9fb0be"/><text x="308" y="68">Khon Kaen</text>
+      </g>
+      <!-- route -->
+      <path id="routePath" d="M 70 178 C 140 96, 250 96, 330 150" fill="none" stroke="#6c4cf1" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 8" opacity=".9"/>
+      <circle cx="70" cy="178" r="6" fill="#fff" stroke="#6c4cf1" stroke-width="3"/>
+      <circle cx="330" cy="150" r="6" fill="#6c4cf1"/>
+      <g font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="800" fill="#2b3245">
+        <text x="58" y="200">DMK</text>
+        <text x="314" y="172">URT</text>
+      </g>
+    </svg>
+
+    <div class="plane-o">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+        <path d="M21.5 12.2c.2-.4-.1-.9-.8-1.2L3.9 4.3c-.7-.3-1.4.1-1.4.8 0 .4.2.7.5.9l5.6 3.6-2.4 5.3-2.4.5c-.4.1-.7.4-.7.8s.3.7.7.8l2.9.4 2 4.3c.2.4.5.6.9.6.6 0 1-.5 1-1.1l-.2-3.3 5.4-3.2 2.6 1.3c.4.2.9 0 1.1-.4l.4-.9z" fill="#6c4cf1"/>
+      </svg>
+    </div>
+
+    <div class="grab"></div>
+    <div class="topbar">
+      <button class="iconbtn" id="backBtn" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="titles">
+        <div class="route" id="routeTitle">Bangkok → Surat Thani</div>
+        <div class="flightline">
+          <span class="airline-dot" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24"><path d="M22 11c.7-.6.6-1.7-.3-2.2L8.2 2.2C7.2 1.6 6 2.4 6 3.5c0 .6.3 1.2.8 1.5l4.7 3.1-3.4 3.4-2.2-.5c-.6-.1-1.2.2-1.4.7-.2.6.1 1.3.7 1.5l2.2.7 1.2 2.1c.3.6 1 .8 1.5.5.5-.3.7-.9.5-1.4l-.5-2 4.4-3.1 1.8.9c.6.3 1.3.1 1.6-.5l.1-.2z" fill="#e5484d"/></svg>
+          </span>
+          <span id="flightCode">SL746</span><span style="opacity:.45">·</span><span id="flightDate">Fri 18 Dec</span>
+        </div>
+      </div>
+      <button class="iconbtn" id="shareBtn" aria-label="Share flight">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== CONTENT ===== -->
+  <main>
+    <!-- Check-in -->
+    <section class="card" id="checkinCard">
+      <div class="ci-head">
+        <div>
+          <div class="ci-title" id="ciTitle">Check-in</div>
+          <div class="ci-sub" id="ciSub"><b>1h 38m</b> · Until 16:00</div>
+        </div>
+        <span class="ci-badge" id="ciBadge">Open</span>
+      </div>
+      <div class="bar" aria-hidden="true">
+        <div class="seg g"></div><div class="seg y"></div><div class="seg r"></div>
+        <div class="marker" id="marker">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#12a150" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13" cy="4" r="2" fill="#12a150" stroke="none"/>
+            <path d="M12 8l-2.5 5 3 3-1 4"/>
+            <path d="M9.5 13l-3 1.5"/>
+            <path d="M12.5 11l3.5 2.5 3-1"/>
+            <path d="M12 8l3.5 1.5"/>
+          </svg>
+        </div>
+      </div>
+      <div class="bar-labels"><span>Check-in open</span><span>Closes soon</span><span>Closed</span></div>
+      <button class="ci-btn" id="ciBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <span id="ciBtnText">I've checked in</span>
+      </button>
+      <button class="ci-undo" id="ciUndo">Undo</button>
+    </section>
+
+    <!-- Timeline -->
+    <section class="card">
+      <div class="stop">
+        <div class="left">
+          <div class="code"><span class="flag">🇹🇭</span> DMK</div>
+          <div class="time" id="depTime">16:45</div>
+          <div class="status" id="depStatus">On time <small id="depRel">· in 2h 23m</small></div>
+        </div>
+        <div class="right">
+          <div class="airport">Don Mueang International<br>Bangkok, Thailand</div>
+          <div class="badges">
+            <span class="badge" title="Gate">↗ <span id="gateNo">32</span></span>
+            <span class="badge dim" title="Baggage drop">🧳 —</span>
+          </div>
+          <div class="term">Terminal <span id="depTerm">2</span></div>
+        </div>
+      </div>
+
+      <div class="leg">
+        <div class="rail"><span class="dot"></span><span class="dash"></span><span class="dot hollow"></span></div>
+        <div class="info"><b>1h 15m</b><span class="sep">·</span><span>555 km</span></div>
+      </div>
+
+      <div class="stop">
+        <div class="left">
+          <div class="code"><span class="flag">🇹🇭</span> URT</div>
+          <div class="time" id="arrTime">18:00</div>
+          <div class="status" id="arrStatus">On time <small id="arrRel">· in 3h 38m</small></div>
+        </div>
+        <div class="right">
+          <div class="airport">Surat Thani Airport<br>Surat Thani, Thailand</div>
+          <div class="badges">
+            <span class="badge dim" title="Gate">↘ —</span>
+            <span class="badge" title="Baggage">🧳 <span id="bagNo">—</span></span>
+          </div>
+          <div class="term">Terminal <span id="arrTerm">—</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notifications -->
+    <button class="notify" id="notifyBtn">
+      <span class="bell" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+      </span>
+      <span class="label">Notifications</span>
+      <span class="val" id="notifyVal">None ›</span>
+    </button>
+
+    <!-- Predict -->
+    <section class="predict" id="predictCard">
+      <div class="p-head">
+        <span class="p-label">byAir Predict</span>
+        <button class="unlock" id="unlockBtn">Unlock</button>
+      </div>
+      <div class="p-title">Know before the airline tells you</div>
+      <div class="p-desc">Delay predictions, hours before they're official</div>
+
+      <div class="prediction" id="prediction">
+        <div class="pr-top">
+          <div class="pr-pct" id="prPct">—<small>% on time</small></div>
+          <div class="pr-verdict" id="prVerdict">—</div>
+        </div>
+        <div class="pr-track"><div class="pr-fill" id="prFill"></div></div>
+        <div class="pr-lines">
+          <span>Expected delay: <b id="prDelay">—</b></span>
+          <span>Last update: <b id="prUpdate">—</b></span>
+        </div>
+        <div class="pr-note">Demo estimate from route + time-of-day patterns — not an airline guarantee.</div>
+      </div>
+    </section>
+
+    <!-- Details -->
+    <details class="details" id="detailsBox">
+      <summary>
+        <span>Details</span>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <div class="d-grid">
+        <div class="d-item"><div class="k">Airline</div><div class="v">Thai Lion Air</div></div>
+        <div class="d-item"><div class="k">Aircraft</div><div class="v">Boeing 737-900ER</div></div>
+        <div class="d-item"><div class="k">Duration</div><div class="v">1h 15m</div></div>
+        <div class="d-item"><div class="k">Distance</div><div class="v">555 km</div></div>
+        <div class="d-item"><div class="k">Baggage</div><div class="v">15 kg included</div></div>
+        <div class="d-item"><div class="k">Seat</div><div class="v" id="seatVal">12A</div></div>
+      </div>
+    </details>
+  </main>
+</div>
+
+<!-- Sheet -->
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Notification settings">
+  <div class="grab2"></div>
+  <h3>Notify me about</h3>
+  <div id="notifyOpts">
+    <div class="opt" data-val="None"><span class="radio"></span><span>None</span><span class="sub">Off</span></div>
+    <div class="opt" data-val="Check-in"><span class="radio"></span><span>Check-in &amp; boarding</span><span class="sub">Key moments</span></div>
+    <div class="opt" data-val="Changes"><span class="radio"></span><span>Gate &amp; time changes</span><span class="sub">Live</span></div>
+    <div class="opt" data-val="All"><span class="radio"></span><span>Everything</span><span class="sub">All alerts</span></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  /* ---------- flight config ---------- */
+  var FLIGHT = {
+    code: "SL746",
+    depH: 16, depM: 45, arrH: 18, arrM: 0,
+    durMin: 75, km: 555,
+    checkinCloseH: 16, checkinCloseM: 0, checkinOpenH: 19, checkinOpenM: 0
+  };
+
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+
+  /* Test hook: ?now=HH:MM pins the clock to a fixed time-of-day. */
+  var QS = new URLSearchParams(location.search);
+  var FAKE_NOW = QS.get("now");
+  function nowDate(){
+    var d = new Date();
+    if (FAKE_NOW){
+      var p = FAKE_NOW.split(":");
+      if (p.length === 2) d.setHours(parseInt(p[0],10), parseInt(p[1],10), 0, 0);
+    }
+    return d;
+  }
+
+  /* Build departure/arrival Date objects for today; roll to tomorrow if already landed. */
+  function buildTimes(now){
+    var base = new Date(now.getTime());
+    base.setHours(0,0,0,0);
+    for (var d = 0; d < 3; d++){
+      var day = new Date(base.getTime() + d*86400000);
+      var dep = new Date(day.getTime()); dep.setHours(FLIGHT.depH, FLIGHT.depM, 0, 0);
+      var arr = new Date(day.getTime()); arr.setHours(FLIGHT.arrH, FLIGHT.arrM, 0, 0);
+      if (now.getTime() < arr.getTime() - 0*60000) {
+        return { day: day, dep: dep, arr: arr };
+      }
+    }
+    return { day: base, dep: new Date(+base + (FLIGHT.depH*60+FLIGHT.depM)*60000), arr: new Date(+base + (FLIGHT.arrH*60+FLIGHT.arrM)*60000) };
+  }
+
+  function fmtClock(d){ return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function fmtDateLabel(d){
+    var days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    var mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return days[d.getDay()] + " " + d.getDate() + " " + mon[d.getMonth()];
+  }
+  function fmtDurFromMins(mins){
+    mins = Math.max(0, Math.round(mins));
+    var h = Math.floor(mins / 60), m = mins % 60;
+    if (h <= 0) return m + "m";
+    return h + "h " + pad(m) + "m";
+  }
+  function fmtRel(target, now){
+    var diff = target.getTime() - now.getTime();
+    var abs = Math.abs(diff);
+    var mins = Math.round(abs / 60000);
+    if (mins < 1) return abs < 60000 ? "now" : "in 1m";
+    var s = fmtDurFromMins(mins);
+    return diff >= 0 ? "in " + s : (fmtDurFromMins(mins) + " ago");
+  }
+
+  /* Check-in progress fraction: 0 at open (prev day 19:00), 1 at close (16:00 same day). */
+  function checkinProgress(now, t){
+    var close = new Date(t.day.getTime()); close.setHours(FLIGHT.checkinCloseH, FLIGHT.checkinCloseM, 0, 0);
+    var open = new Date(t.day.getTime()); open.setDate(open.getDate()-1); open.setHours(FLIGHT.checkinOpenH, FLIGHT.checkinOpenM, 0, 0);
+    var total = close.getTime() - open.getTime();
+    var frac = (now.getTime() - open.getTime()) / total;
+    return Math.max(0, Math.min(1, frac));
+  }
+
+  /* Deterministic demo prediction from flight code + date. */
+  function hashStr(s){
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function predictDelay(seed){
+    var h = hashStr(String(seed));
+    var r1 = (h % 1000) / 1000;
+    var r2 = ((h >>> 10) % 1000) / 1000;
+    var onTimeProb = 0.68 + r1 * 0.3;            // 0.68 .. 0.98
+    onTimeProb = Math.min(0.98, Math.max(0.55, +onTimeProb.toFixed(2)));
+    var expDelay = Math.round(r2 * 28);         // 0..28 min
+    if (onTimeProb > 0.9) expDelay = Math.round(expDelay * 0.4);
+    var verdict = onTimeProb >= 0.88 ? "Likely on time" : (onTimeProb >= 0.75 ? "Minor delay possible" : "Delay risk");
+    return { onTimeProb: onTimeProb, expDelay: expDelay, verdict: verdict };
+  }
+
+  /* ---------- state ---------- */
+  var LS = "byair.v1";
+  var state = { checkedIn: false, notify: "None", unlocked: false };
+  try {
+    var raw = localStorage.getItem(LS);
+    if (raw) { var p = JSON.parse(raw); if (p && typeof p === "object"){ state.checkedIn = !!p.checkedIn; state.notify = p.notify || "None"; state.unlocked = !!p.unlocked; } }
+  } catch(e){}
+  function saveState(){
+    try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e){}
+  }
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("#toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 1900);
+  }
+
+  /* ---------- render ---------- */
+  var TIMES = null;
+
+  function render(){
+    var now = nowDate();
+    if (!TIMES || now.getTime() > TIMES.arr.getTime() + 6*3600000) TIMES = buildTimes(now);
+    var t = TIMES;
+
+    $("#flightCode").textContent = FLIGHT.code;
+    $("#flightDate").textContent = fmtDateLabel(t.day);
+    $("#depTime").textContent = fmtClock(t.dep);
+    $("#arrTime").textContent = fmtClock(t.arr);
+
+    /* statuses */
+    var depPast = now.getTime() >= t.dep.getTime();
+    var arrPast = now.getTime() >= t.arr.getTime();
+    var depStatus = $("#depStatus"), arrStatus = $("#arrStatus");
+    if (arrPast){
+      depStatus.innerHTML = "Landed <small>· " + fmtRel(t.arr, now).replace(" ago","") + "</small>";
+      arrStatus.innerHTML = "Landed <small>· " + fmtRel(t.arr, now) + "</small>";
+      depStatus.style.color = "#7b8496"; arrStatus.style.color = "#7b8496";
+    } else if (depPast){
+      depStatus.innerHTML = "Departed <small>· " + fmtRel(t.dep, now) + "</small>";
+      depStatus.style.color = "#7b8496";
+      arrStatus.innerHTML = "On time <small>· " + fmtRel(t.arr, now) + "</small>";
+      arrStatus.style.color = "";
+    } else {
+      depStatus.innerHTML = "On time <small>· " + fmtRel(t.dep, now) + "</small>";
+      arrStatus.innerHTML = "On time <small>· " + fmtRel(t.arr, now) + "</small>";
+      depStatus.style.color = ""; arrStatus.style.color = "";
+    }
+
+    /* check-in card */
+    var close = new Date(t.day.getTime()); close.setHours(FLIGHT.checkinCloseH, FLIGHT.checkinCloseM, 0, 0);
+    var closed = now.getTime() >= close.getTime();
+    var frac = checkinProgress(now, t);
+    var markerPct = state.checkedIn ? 100 : Math.max(4, Math.min(96, frac * 100));
+    $("#marker").style.left = "clamp(13px, " + markerPct + "%, calc(100% - 13px))";
+    var markerEl = $("#marker");
+    if (state.checkedIn || closed) markerEl.style.borderColor = state.checkedIn ? "#12a150" : "#e5484d";
+    else if (frac > 0.78) markerEl.style.borderColor = "#e5484d";
+    else if (frac > 0.55) markerEl.style.borderColor = "#f2b705";
+    else markerEl.style.borderColor = "#12a150";
+
+    var ciSub = $("#ciSub"), ciTitle = $("#ciTitle"), ciBadge = $("#ciBadge"), ciBtn = $("#ciBtn"), ciBtnText = $("#ciBtnText"), ciUndo = $("#ciUndo");
+
+    if (state.checkedIn){
+      ciTitle.textContent = "Checked in";
+      ciSub.innerHTML = "<b>Boarding pass ready</b> · Gate " + $("#gateNo").textContent + ", Terminal " + $("#depTerm").textContent;
+      ciBadge.textContent = "Done";
+      ciBadge.style.color = "#12a150"; ciBadge.style.background = "#e7f7ee";
+      ciBtn.classList.add("done"); ciBtnText.textContent = "You're checked in";
+      ciUndo.classList.add("show");
+    } else if (closed){
+      ciTitle.textContent = "Check-in";
+      ciSub.innerHTML = "<b>Closed</b> · Closed at " + fmtClock(close);
+      ciBadge.textContent = "Closed";
+      ciBadge.style.color = "#e5484d"; ciBadge.style.background = "#ffecec";
+      ciBtn.classList.remove("done"); ciBtnText.textContent = "Check-in closed";
+    } else {
+      ciTitle.textContent = "Check-in";
+      ciSub.innerHTML = "<b>" + fmtDurFromMins((close.getTime() - now.getTime()) / 60000) + "</b> · Until " + fmtClock(close);
+      ciBadge.textContent = frac > 0.82 ? "Closing" : "Open";
+      ciBadge.style.color = frac > 0.82 ? "#b26a00" : "#12a150";
+      ciBadge.style.background = frac > 0.82 ? "#fff3d6" : "#e7f7ee";
+      ciBtn.classList.remove("done"); ciBtnText.textContent = "I've checked in";
+      ciUndo.classList.remove("show");
+    }
+
+    /* notifications label */
+    $("#notifyVal").textContent = state.notify + " ›";
+
+    /* prediction */
+    if (state.unlocked){
+      var seed = FLIGHT.code + "|" + t.day.toISOString().slice(0,10);
+      var pr = predictDelay(seed);
+      $("#prediction").classList.add("show");
+      $("#prPct").innerHTML = Math.round(pr.onTimeProb * 100) + "<small>% on time</small>";
+      var pctEl = $("#prPct"); pctEl.firstChild.nodeValue = Math.round(pr.onTimeProb * 100);
+      $("#prVerdict").textContent = pr.verdict;
+      $("#prFill").style.width = Math.round(pr.onTimeProb * 100) + "%";
+      $("#prDelay").textContent = (pr.expDelay > 0 ? "~" + pr.expDelay + " min" : "none expected");
+      $("#prUpdate").textContent = fmtClock(now);
+      $("#unlockBtn").style.display = "none";
+    } else {
+      $("#prediction").classList.remove("show");
+      $("#unlockBtn").style.display = "";
+    }
+  }
+
+  /* ---------- events ---------- */
+  $("#ciBtn").addEventListener("click", function(){
+    var now = nowDate();
+    var t = TIMES || buildTimes(now);
+    var close = new Date(t.day.getTime()); close.setHours(FLIGHT.checkinCloseH, FLIGHT.checkinCloseM, 0, 0);
+    if (state.checkedIn){ toast("Already checked in"); return; }
+    if (now.getTime() >= close.getTime()){ toast("Check-in closed at " + fmtClock(close)); return; }
+    state.checkedIn = true; saveState(); render();
+    toast("Checked in — boarding pass ready");
+  });
+
+  $("#ciUndo").addEventListener("click", function(){
+    state.checkedIn = false; saveState(); render(); toast("Check-in reverted");
+  });
+
+  function openSheet(v){ $("#sheet").classList.add("show"); $("#scrim").classList.add("show"); }
+  function closeSheet(){ $("#sheet").classList.remove("show"); $("#scrim").classList.remove("show"); }
+  $("#notifyBtn").addEventListener("click", function(){
+    $$("#notifyOpts .opt").forEach(function(o){ o.classList.toggle("sel", o.getAttribute("data-val") === state.notify); });
+    openSheet();
+  });
+  $("#scrim").addEventListener("click", closeSheet);
+  $$("#notifyOpts .opt").forEach(function(o){
+    o.addEventListener("click", function(){
+      state.notify = o.getAttribute("data-val"); saveState(); render(); closeSheet();
+      toast(state.notify === "None" ? "Notifications off" : "Alerts: " + state.notify);
+    });
+  });
+
+  $("#unlockBtn").addEventListener("click", function(){
+    state.unlocked = true; saveState(); render();
+    toast("Prediction unlocked");
+  });
+
+  $("#backBtn").addEventListener("click", function(){ toast("Back to flights"); });
+
+  $("#shareBtn").addEventListener("click", function(){
+    var t = TIMES || buildTimes(nowDate());
+    var text = "byAir — " + $("#routeTitle").textContent + " · " + FLIGHT.code + " · " + fmtClock(t.dep) + "→" + fmtClock(t.arr);
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("Flight summary copied"); }, function(){ toast("Could not copy"); });
+    } else { toast("Flight summary copied"); }
+  });
+
+  setInterval(render, 20000);
+  render();
+
+  /* ---------- guarded hooks for automated verification ---------- */
+  var q = new URLSearchParams(location.search);
+  if (q.get("auto") === "1"){
+    state.checkedIn = true; saveState(); render();
+  }
+  if (q.get("diag") === "1"){
+    setTimeout(function(){
+      var vw = document.documentElement.clientWidth;
+      var sw = document.documentElement.scrollWidth;
+      var bad = 0;
+      $$("body *").forEach(function(el){
+        var r = el.getBoundingClientRect();
+        if (r.width > 0 && r.right > vw + 1.5) bad++;
+      });
+      document.title = "DIAG vw=" + vw + " sw=" + sw + " overflow=" + bad;
+    }, 300);
+  }
+  if (q.get("act") === "1"){
+    var ares = [], aok = function(c, n){ ares.push((c ? "PASS " : "FAIL ") + n); };
+    var readLS = function(){ try { return JSON.parse(localStorage.getItem(LS) || "{}"); } catch(e){ return {}; } };
+    /* check-in flow */
+    $("#ciBtn").click();
+    aok($("#ciTitle").textContent === "Checked in", "checkin title");
+    aok($("#ciBtn").classList.contains("done"), "checkin button done");
+    aok(readLS().checkedIn === true, "checkin persisted");
+    aok($("#marker").style.left.indexOf("100%") > -1, "marker at end");
+    /* undo flow */
+    $("#ciUndo").click();
+    aok($("#ciTitle").textContent === "Check-in", "undo title");
+    aok(readLS().checkedIn === false, "undo persisted");
+    $("#ciBtn").click();
+    /* notification sheet */
+    $("#notifyBtn").click();
+    aok($("#sheet").classList.contains("show"), "sheet opens");
+    $$("#notifyOpts .opt")[3].click();
+    aok(!$("#sheet").classList.contains("show"), "sheet closes");
+    aok($("#notifyVal").textContent === "All ›", "notify label " + $("#notifyVal").textContent);
+    aok(readLS().notify === "All", "notify persisted");
+    /* predict unlock */
+    $("#unlockBtn").click();
+    var pct = parseInt($("#prPct").firstChild.nodeValue, 10);
+    aok($("#prediction").classList.contains("show"), "prediction visible");
+    aok(pct >= 55 && pct <= 98, "prediction pct " + pct);
+    aok(readLS().unlocked === true, "unlock persisted");
+    /* details accordion */
+    document.querySelector("#detailsBox summary").click();
+    aok($("#detailsBox").hasAttribute("open"), "details open");
+    /* share (clipboard may be blocked headless; expect toast either way) */
+    try { $("#shareBtn").click(); } catch(e){}
+    var pre = document.createElement("pre");
+    pre.id = "acttest";
+    pre.textContent = "ACTTEST " + (ares.filter(function(x){ return x.indexOf("PASS") === 0; }).length) + "/" + ares.length + " " + ares.join(" | ");
+    document.body.appendChild(pre);
+  }
+  if (q.get("selftest") === "1"){
+    var checks = 0, fails = [];
+    function ok(cond, name){ checks++; if (!cond) fails.push(name); }
+    /* duration formatting across 0..3000 min */
+    for (var m = 0; m <= 3000; m++){
+      var s = fmtDurFromMins(m);
+      ok(/^(\d+m|\d+h \d{2}m)$/.test(s), "fmt " + m);
+      if (m >= 60) ok(parseInt(s.split("h")[0],10) * 60 + parseInt(s.split(" ")[1],10) === m, "roundtrip " + m);
+    }
+    /* check-in progress clamps and is monotonic across 500 sample instants */
+    var prev = -1, mono = true, bounds = true;
+    var baseNow = new Date(2026, 11, 18, 0, 0, 0, 0);
+    var tt = buildTimes(baseNow);
+    for (var i = 0; i < 500; i++){
+      var n = new Date(baseNow.getTime() + i * 6 * 60000);
+      var f = checkinProgress(n, tt);
+      if (f < 0 || f > 1 || isNaN(f)) bounds = false;
+      if (f < prev - 1e-9) mono = false;
+      prev = f;
+    }
+    ok(bounds, "progress bounds"); ok(mono, "progress monotonic");
+    ok(checkinProgress(tt.day, tt) === 1 || Math.abs(checkinProgress(new Date(tt.day.getTime() + 16*3600000), tt) - 1) < 1e-9, "progress at close = 1");
+    /* prediction invariants over 2000 seeds */
+    for (var k = 0; k < 2000; k++){
+      var seed = "SL746|2026-12-" + pad((k % 28) + 1) + "|" + k;
+      var pr = predictDelay(seed);
+      ok(pr.onTimeProb >= 0.55 && pr.onTimeProb <= 0.98, "prob range " + k);
+      ok(pr.expDelay >= 0 && pr.expDelay <= 28, "delay range " + k);
+      ok(typeof pr.verdict === "string" && pr.verdict.length > 3, "verdict " + k);
+      var pr2 = predictDelay(seed);
+      ok(pr.onTimeProb === pr2.onTimeProb && pr.expDelay === pr2.expDelay, "deterministic " + k);
+    }
+    /* buildTimes: dep before arr, same day, arr in future */
+    var t0 = buildTimes(new Date(2026, 11, 18, 14, 21, 0, 0));
+    ok(t0.dep.getTime() < t0.arr.getTime(), "dep<arr");
+    ok(t0.arr.getTime() > new Date(2026,11,18,14,21).getTime(), "arr future");
+    ok(fmtDateLabel(t0.day) === "Fri 18 Dec", "date label " + fmtDateLabel(t0.day));
+    ok(fmtRel(new Date(2026,11,18,16,45), new Date(2026,11,18,14,21)) === "in 2h 24m", "rel 1");
+    ok(fmtRel(new Date(2026,11,18,16,0), new Date(2026,11,18,14,21)) === "in 1h 39m", "rel 2");
+    var pre = document.createElement("pre");
+    pre.id = "selftest"; pre.textContent = fails.length ? ("SELFTEST FAIL " + (checks - fails.length) + "/" + checks + " :: " + fails.slice(0,5).join(",")) : ("SELFTEST PASS " + checks + "/" + checks);
+    document.body.appendChild(pre);
+  }
+})();
+</script>
+</body>
+</html>
