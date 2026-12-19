@@ -98,17 +98,25 @@ def main():
         last_known = dict(prev["aircraft"], seen_at=prev.get("fetched_at") or 0)
     elif prev.get("last_known"):
         last_known = prev["last_known"]
+    status = "ok" if aircraft else "no_signal"
+    fetched_at = now
+    # Avoid a commit every run while there is nothing to report: keep the old
+    # timestamp when the snapshot is unchanged, so the file is byte-identical.
+    if (status == "no_signal" and prev.get("status") == "no_signal"
+            and prev.get("aircraft") is None and prev.get("last_known") == last_known
+            and prev.get("errors") == errors and prev.get("fetched_at")):
+        fetched_at = prev["fetched_at"]
     payload = {
         "callsign": CALLSIGN,
-        "fetched_at": now,
-        "fetched_at_iso": datetime.datetime.fromtimestamp(now, datetime.timezone.utc).isoformat(timespec="seconds"),
+        "fetched_at": fetched_at,
+        "fetched_at_iso": datetime.datetime.fromtimestamp(fetched_at, datetime.timezone.utc).isoformat(timespec="seconds"),
         "aircraft": aircraft,
         "last_known": last_known,
-        "status": "ok" if aircraft else "no_signal",
+        "status": status,
         "errors": errors,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8")
+    OUT.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(payload)[:600])
 
 
