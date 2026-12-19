@@ -216,6 +216,29 @@
   }
   .toast.show{opacity:1; transform:translate(-50%,0)}
 
+
+  /* ---------- live ADS-B tracker ---------- */
+  .live-chip{
+    position:absolute; left:14px; bottom:26px; z-index:4; display:flex; align-items:center; gap:7px;
+    background:rgba(255,255,255,.94); border-radius:99px; padding:7px 12px 7px 10px;
+    font-size:11px; font-weight:800; color:#5b6478; box-shadow:0 2px 10px rgba(20,30,60,.14);
+    max-width:calc(100% - 28px); white-space:nowrap;
+  }
+  .live-chip.on{color:#0d7a3d}
+  .live-dot{width:7px; height:7px; border-radius:50%; background:#aab2c2; flex:0 0 auto}
+  .live-chip.on .live-dot{background:#12a150; animation:livepulse 1.8s ease-in-out infinite}
+  @keyframes livepulse{0%,100%{box-shadow:0 0 0 0 rgba(18,161,80,.5)}50%{box-shadow:0 0 0 5px rgba(18,161,80,0)}}
+  .live-card{display:none; padding:14px 14px 14px}
+  .live-card.show{display:block}
+  .live-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .live-label{font-size:12.5px; font-weight:800; color:#0d7a3d; display:flex; align-items:center; gap:6px}
+  .live-label .live-dot{background:#12a150}
+  .live-src{font-size:10.5px; font-weight:800; color:var(--muted)}
+  .live-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:11px}
+  .live-item{background:#f6f8fc; border-radius:12px; padding:9px 5px; text-align:center; min-width:0}
+  .live-item .k{font-size:9px; color:var(--muted); font-weight:800; letter-spacing:.3px; text-transform:uppercase}
+  .live-item .v{font-size:13px; font-weight:800; margin-top:3px; font-variant-numeric:tabular-nums; white-space:nowrap}
+
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:0s !important; animation-delay:0s !important; transition-duration:0s !important}
     .plane-o{animation:none !important; offset-distance:40%}
@@ -278,6 +301,8 @@
       </svg>
     </div>
 
+
+    <div class="live-chip" id="liveChip"><span class="live-dot"></span><span id="liveText">Live data loading…</span></div>
     <div class="grab"></div>
     <div class="topbar">
       <button class="iconbtn" id="backBtn" aria-label="Back">
@@ -366,6 +391,20 @@
           </div>
           <div class="term">Terminal <span id="arrTerm">—</span></div>
         </div>
+      </div>
+    </section>
+
+    <!-- Live ADS-B tracker -->
+    <section class="card live-card" id="liveCard" aria-live="polite">
+      <div class="live-top">
+        <span class="live-label"><span class="live-dot"></span> Live aircraft position</span>
+        <span class="live-src" id="lvSrc">ADS-B</span>
+      </div>
+      <div class="live-grid">
+        <div class="live-item"><div class="k">Altitude</div><div class="v" id="lvAlt">—</div></div>
+        <div class="live-item"><div class="k">Ground speed</div><div class="v" id="lvSpd">—</div></div>
+        <div class="live-item"><div class="k">Heading</div><div class="v" id="lvHdg">—</div></div>
+        <div class="live-item"><div class="k">Updated</div><div class="v" id="lvUpd">—</div></div>
       </div>
     </section>
 
@@ -524,6 +563,100 @@
     return { onTimeProb: onTimeProb, expDelay: expDelay, verdict: verdict };
   }
 
+
+  /* ---------- live ADS-B tracker (data/live.json, refreshed by GitHub Actions) ---------- */
+  var DEP = { lat: 13.9126, lon: 100.607 }, ARR = { lat: 9.1326, lon: 99.1356 };
+  var LIVE_FRESH_MS = 30 * 60000;
+  var LIVE_URL = QS.get("livejson") || "data/live.json";
+  var live = { fetchedAt: 0, aircraft: null, lastKnown: null, status: "loading", error: "" };
+
+  function loadLive(){
+    var url = LIVE_URL + (LIVE_URL.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now();
+    fetch(url, { cache: "no-store" })
+      .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(d){
+        live.fetchedAt = (d.fetched_at || 0) * 1000;
+        live.aircraft = d.aircraft || null;
+        live.lastKnown = d.last_known || null;
+        live.status = d.status || "no_signal";
+        live.error = "";
+        render();
+      })
+      .catch(function(e){ live.status = "error"; live.error = String(e && e.message || e); render(); });
+  }
+
+  /* Route fraction flown: project the aircraft lat/lon onto the DEP -> ARR line. */
+  function routeProgress(lat, lon){
+    if (lat == null || lon == null) return 0;
+    var ax = DEP.lon, ay = DEP.lat, bx = ARR.lon, by = ARR.lat;
+    var dx = bx - ax, dy = by - ay;
+    var f = ((lon - ax) * dx + (lat - ay) * dy) / (dx * dx + dy * dy);
+    return Math.max(0, Math.min(1, f));
+  }
+  function sameLocalDay(a, b){
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+  function freshAircraft(day){
+    var a = live.aircraft;
+    if (!a || a.lat == null || a.lon == null) return null;
+    if (!live.fetchedAt || Date.now() - live.fetchedAt > LIVE_FRESH_MS) return null;
+    /* Only attach live data to the flight leg for the day it was fetched (after arrival the app rolls to tomorrow's flight). */
+    if (day && !sameLocalDay(new Date(live.fetchedAt), day)) return null;
+    return a;
+  }
+  function fmtAge(ms){
+    var m = Math.max(0, Math.round(ms / 60000));
+    if (m < 1) return "just now";
+    if (m < 60) return m + "m ago";
+    return Math.floor(m / 60) + "h " + pad(m % 60) + "m ago";
+  }
+  function ftFromM(m){ return m == null ? null : Math.round(m * 3.28084); }
+
+  function renderLive(now, t){
+    var chip = $("#liveChip"), chipTxt = $("#liveText"), card = $("#liveCard");
+    var planeEl = document.querySelector(".plane-o");
+    var depStatus = $("#depStatus"), arrStatus = $("#arrStatus");
+    var ac = freshAircraft(t.day);
+    if (ac){
+      var prog = routeProgress(ac.lat, ac.lon);
+      var altFt = ftFromM(ac.baro_alt_m != null ? ac.baro_alt_m : ac.geo_alt_m);
+      var kt = ac.velocity_mps != null ? Math.round(ac.velocity_mps * 1.94384) : null;
+      var hdg = ac.true_track != null ? Math.round(ac.true_track) : null;
+      var age = fmtAge(Date.now() - live.fetchedAt);
+      chip.classList.add("on");
+      chipTxt.textContent = "LIVE · " + age + (ac.on_ground ? " · on ground" : (altFt != null ? " · " + altFt.toLocaleString("en-US") + " ft" : ""));
+      card.classList.add("show");
+      $("#lvAlt").textContent = ac.on_ground ? "Ground" : (altFt != null ? altFt.toLocaleString("en-US") + " ft" : "—");
+      $("#lvSpd").textContent = ac.on_ground ? "—" : (kt != null ? kt + " kt" : "—");
+      $("#lvHdg").textContent = hdg != null ? hdg + "°" : "—";
+      $("#lvUpd").textContent = age.replace(" ago", "");
+      $("#lvSrc").textContent = ac.source || "ADS-B";
+      planeEl.style.animation = "none";
+      planeEl.style.offsetDistance = (14 + prog * 72) + "%";
+      if (ac.on_ground && prog > 0.8){
+        depStatus.innerHTML = "Departed";
+        arrStatus.innerHTML = "Landed <small>· on the ground</small>";
+        depStatus.style.color = "#7b8496"; arrStatus.style.color = "#7b8496";
+      } else if (ac.on_ground){
+        depStatus.innerHTML = "On the ground <small>· " + fmtClock(t.dep) + " dep</small>";
+        arrStatus.innerHTML = "Scheduled <small>· " + fmtClock(t.arr) + "</small>";
+        depStatus.style.color = ""; arrStatus.style.color = "";
+      } else {
+        depStatus.innerHTML = "Departed <small>· " + fmtRel(t.dep, now) + "</small>";
+        arrStatus.innerHTML = "In air <small>· " + (altFt != null ? altFt.toLocaleString("en-US") + " ft" : "airborne") + "</small>";
+        depStatus.style.color = "#7b8496"; arrStatus.style.color = "";
+      }
+      return;
+    }
+    chip.classList.remove("on");
+    card.classList.remove("show");
+    planeEl.style.animation = "";
+    planeEl.style.offsetDistance = "";
+    if (live.status === "error") chipTxt.textContent = "Live feed offline";
+    else if (live.fetchedAt) chipTxt.textContent = "No live signal · updated " + fmtAge(Date.now() - live.fetchedAt);
+    else chipTxt.textContent = "Live data loading…";
+  }
+
   /* ---------- state ---------- */
   var LS = "byair.v1";
   var state = { checkedIn: false, notify: "None", unlocked: false };
@@ -630,6 +763,8 @@
       $("#prediction").classList.remove("show");
       $("#unlockBtn").style.display = "";
     }
+
+    renderLive(now, t);
   }
 
   /* ---------- events ---------- */
@@ -678,6 +813,8 @@
 
   setInterval(render, 20000);
   render();
+  loadLive();
+  setInterval(loadLive, 60000);
 
   /* ---------- guarded hooks for automated verification ---------- */
   var q = new URLSearchParams(location.search);

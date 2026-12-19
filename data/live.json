@@ -1,0 +1,9 @@
+{
+ "callsign": "TLM746",
+ "fetched_at": 1797651910,
+ "fetched_at_iso": "2026-12-19T03:45:10+00:00",
+ "aircraft": null,
+ "last_known": null,
+ "status": "no_signal",
+ "errors": []
+}

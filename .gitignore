@@ -2,3 +2,5 @@
 *.jpg
 test-mobile.html
 *.js
+fixture-*.json
+live-*.html
