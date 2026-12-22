@@ -174,6 +174,68 @@
   .pr-lines span b{color:var(--ink)}
   .pr-note{font-size:10.5px; color:#8d86a6; margin-top:9px; font-weight:600}
 
+  .p-free{
+    font-size:11px; font-weight:800; color:var(--purple); background:rgba(255,255,255,.75);
+    padding:5px 11px; border-radius:99px; letter-spacing:.2px;
+  }
+
+  /* flight timeline */
+  .tl-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px}
+  .tl-head h3{margin:0; font-size:16px; font-weight:800}
+  .tl-pill{font-size:10.5px; font-weight:800; padding:5px 10px; border-radius:99px; background:#eef1f7; color:#5b6478; white-space:nowrap}
+  .tl-pill.on{background:#e7f7ee; color:#12a150}
+  .tl-row{display:flex; align-items:flex-start}
+  .tl-step{flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; position:relative; min-width:0}
+  .tl-step::before{content:""; position:absolute; top:7px; left:-50%; width:100%; height:2px; background:#e3e7f0}
+  .tl-step:first-child::before{display:none}
+  .tl-step.done::before, .tl-step.now::before{background:#12a150}
+  .tl-dot{width:16px; height:16px; border-radius:50%; background:#fff; border:2px solid #d5dae6; position:relative; z-index:1; display:grid; place-items:center; box-sizing:border-box}
+  .tl-step.done .tl-dot{background:#12a150; border-color:#12a150}
+  .tl-step.done .tl-dot::after{content:""; width:5px; height:5px; border-radius:50%; background:#fff}
+  .tl-step.now .tl-dot{border-color:#12a150; box-shadow:0 0 0 4px rgba(18,161,80,.14)}
+  .tl-step.now .tl-dot::after{content:""; width:6px; height:6px; border-radius:50%; background:#12a150}
+  .tl-lbl{font-size:9.5px; font-weight:700; color:#8b93a6; margin-top:7px; line-height:1.25}
+  .tl-step.done .tl-lbl, .tl-step.now .tl-lbl{color:#1d2433}
+  .tl-tm{font-size:10px; font-weight:700; color:#a0a7b8; margin-top:2px; font-variant-numeric:tabular-nums}
+  .tl-step.now .tl-tm{color:#12a150}
+
+  /* weather */
+  .wx-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px}
+  .wx-head h3{margin:0; font-size:16px; font-weight:800}
+  .wx-src{font-size:10.5px; color:var(--muted); font-weight:700; white-space:nowrap}
+  .wx-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  .wx-item{background:#f7f8fc; border-radius:14px; padding:10px 10px}
+  .wx-item .k{font-size:9.5px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.3px; line-height:1.25}
+  .wx-item .v{font-size:15px; font-weight:800; margin-top:3px}
+  .wx-line{font-size:11.5px; color:#5b6478; font-weight:600; margin-top:10px; line-height:1.45}
+  .wx-line b{color:var(--ink)}
+
+  /* find my plane / aircraft */
+  .ac-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px}
+  .ac-head h3{margin:0; font-size:16px; font-weight:800}
+  .ac-badge{font-size:10.5px; font-weight:800; padding:5px 10px; border-radius:99px; background:#eef1f7; color:#5b6478; white-space:nowrap}
+  .ac-badge.on{background:#e7f7ee; color:#12a150}
+  .ac-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .ac-item{background:#f7f8fc; border-radius:14px; padding:10px 12px; min-width:0}
+  .ac-item .k{font-size:9.5px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.3px}
+  .ac-item .v{font-size:13px; font-weight:800; margin-top:3px; word-break:break-word}
+  .ac-note{font-size:11.5px; color:#5b6478; font-weight:600; margin-top:10px; line-height:1.45}
+  .ac-note b{color:var(--ink)}
+
+  /* share */
+  .card h3.ct{font-size:16px; font-weight:800; margin:0 0 5px}
+  .card .csub{font-size:12px; color:var(--muted); font-weight:600; margin:0 0 4px; line-height:1.4}
+  .share-row{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px}
+  .sbtn{
+    display:flex; align-items:center; justify-content:center; gap:5px; border:0; cursor:pointer; text-decoration:none;
+    background:#f1f3f8; color:#1d2433; font-family:inherit; font-size:12.5px; font-weight:800;
+    padding:11px 6px; border-radius:14px; white-space:nowrap;
+  }
+  .sbtn:active{transform:scale(.97)}
+  .sbtn.wa{background:#e7f7ee; color:#0f8a45}
+  .sbtn.tg{background:#e8f3ff; color:#1a73c9}
+  .share-note{font-size:11px; color:var(--muted); font-weight:600; margin-top:10px; line-height:1.4}
+
   /* details */
   details.details{background:#fff; border-radius:22px; box-shadow:var(--shadow); overflow:hidden}
   details.details summary{
@@ -239,6 +301,15 @@
   .live-item .k{font-size:9px; color:var(--muted); font-weight:800; letter-spacing:.3px; text-transform:uppercase}
   .live-item .v{font-size:13px; font-weight:800; margin-top:3px; font-variant-numeric:tabular-nums; white-space:nowrap}
 
+  /* estimate factor chips */
+  .pr-chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+  .pr-chip{font-size:10.5px; font-weight:800; color:#5b4a9a; background:rgba(255,255,255,.78); padding:5px 9px; border-radius:99px; white-space:nowrap}
+
+  .card .p-head{gap:8px; flex-wrap:nowrap}
+  .card .p-head .p-label{flex:1 1 auto; min-width:0}
+  .card .p-head .p-free{flex:0 0 auto; white-space:nowrap}
+  .card .pr-top{gap:8px; align-items:flex-start}
+  .card .pr-verdict{flex:1 1 auto; min-width:0; text-align:right; line-height:1.25}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:0s !important; animation-delay:0s !important; transition-duration:0s !important}
     .plane-o{animation:none !important; offset-distance:40%}
@@ -394,6 +465,12 @@
       </div>
     </section>
 
+    <!-- Flight timeline -->
+    <section class="card" id="tlCard">
+      <div class="tl-head"><h3>Flight timeline</h3><span class="tl-pill" id="tlPill">—</span></div>
+      <div class="tl-row" id="tlRow"></div>
+    </section>
+
     <!-- Live ADS-B tracker -->
     <section class="card live-card" id="liveCard" aria-live="polite">
       <div class="live-top">
@@ -408,6 +485,31 @@
       </div>
     </section>
 
+    <!-- Find my plane -->
+    <section class="card" id="aircraftCard">
+      <div class="ac-head"><h3>Find my plane</h3><span class="ac-badge" id="acBadge">Waiting</span></div>
+      <div class="ac-grid" id="acGrid">
+        <div class="ac-item"><div class="k">Registration</div><div class="v" id="acReg">—</div></div>
+        <div class="ac-item"><div class="k">Aircraft type</div><div class="v" id="acType">—</div></div>
+        <div class="ac-item"><div class="k">Operator</div><div class="v" id="acOp">—</div></div>
+        <div class="ac-item"><div class="k">ICAO 24-bit hex</div><div class="v" id="acHex">—</div></div>
+        <div class="ac-item"><div class="k">Manufacturer</div><div class="v" id="acMake">—</div></div>
+        <div class="ac-item"><div class="k">Earlier legs</div><div class="v" id="acLegs">—</div></div>
+      </div>
+      <div class="ac-note" id="acNote">Tail number and type appear here once ADS-B picks up this flight's aircraft. Earlier legs of the same airframe aren't in the free feed.</div>
+    </section>
+
+    <!-- Destination weather -->
+    <section class="card" id="weatherCard">
+      <div class="wx-head"><h3>Destination weather</h3><span class="wx-src" id="wxSrc">Open-Meteo forecast</span></div>
+      <div class="wx-grid">
+        <div class="wx-item"><div class="k">Temp at arrival</div><div class="v" id="wxTemp">—</div></div>
+        <div class="wx-item"><div class="k">Rain chance</div><div class="v" id="wxRain">—</div></div>
+        <div class="wx-item"><div class="k">Wind gusts</div><div class="v" id="wxGust">—</div></div>
+      </div>
+      <div class="wx-line" id="wxLine">Loading the forecast for Surat Thani (URT) and Don Mueang (DMK)…</div>
+    </section>
+
     <!-- Notifications -->
     <button class="notify" id="notifyBtn">
       <span class="bell" aria-hidden="true">
@@ -420,11 +522,11 @@
     <!-- Predict -->
     <section class="predict" id="predictCard">
       <div class="p-head">
-        <span class="p-label">byAir Predict</span>
-        <button class="unlock" id="unlockBtn">Unlock</button>
+        <span class="p-label">byAir Predict · estimate</span>
+        <span class="p-free" id="prBadge">Heuristic</span>
       </div>
       <div class="p-title">Know before the airline tells you</div>
-      <div class="p-desc">Delay predictions, hours before they're official</div>
+      <div class="p-desc">Transparent delay-risk estimate from weather, airport peak hours and schedule buffer</div>
 
       <div class="prediction" id="prediction">
         <div class="pr-top">
@@ -436,7 +538,8 @@
           <span>Expected delay: <b id="prDelay">—</b></span>
           <span>Last update: <b id="prUpdate">—</b></span>
         </div>
-        <div class="pr-note">Demo estimate from route + time-of-day patterns — not an airline guarantee.</div>
+        <div class="pr-chips" id="prFactors"></div>
+        <div class="pr-note" id="prNote">Estimate from forecast + schedule — not an airline update or guarantee.</div>
       </div>
     </section>
 
@@ -455,6 +558,18 @@
         <div class="d-item"><div class="k">Seat</div><div class="v" id="seatVal">12A</div></div>
       </div>
     </details>
+
+    <!-- Share -->
+    <section class="card" id="shareCard">
+      <h3 class="ct">Share with friends</h3>
+      <p class="csub">Send the live flight page — status, position, timeline and estimate.</p>
+      <div class="share-row">
+        <button class="sbtn" id="shareCopy" type="button">Copy link</button>
+        <a class="sbtn wa" id="shareWa" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="sbtn tg" id="shareTg" target="_blank" rel="noopener">Telegram</a>
+      </div>
+      <div class="share-note">Opens the public page at ct1730.github.io/byair-web — no account needed.</div>
+    </section>
   </main>
 </div>
 
@@ -612,6 +727,198 @@
   }
   function ftFromM(m){ return m == null ? null : Math.round(m * 3.28084); }
 
+  /* ================= byAir-style mimic cards ================= */
+  /* Weather rows come from Open-Meteo hourly arrays keyed by local date+hour. */
+  function parseWx(j){
+    if (!j || !j.current || !j.hourly) return null;
+    return {
+      temp: j.current.temperature_2m, gust: j.current.wind_gusts_10m,
+      ht: j.hourly.time || [], hT: j.hourly.temperature_2m || [],
+      hr: j.hourly.precipitation_probability || [], hg: j.hourly.wind_gusts_10m || []
+    };
+  }
+  function wxAtHour(w, t, h){
+    if (!w || !w.ht || !w.ht.length) return null;
+    var key = t.day.getFullYear() + "-" + pad(t.day.getMonth() + 1) + "-" + pad(t.day.getDate()) + "T" + pad(h) + ":00";
+    var idx = w.ht.indexOf(key);
+    if (idx < 0) return null;
+    return { temp: w.hT[idx], rain: w.hr[idx], gust: w.hg[idx] };
+  }
+
+  /* Transparent delay-risk estimate: every input visibly moves the number. */
+  function estimateDelay(inp){
+    inp = inp || {};
+    var p = 0.90;
+    var gust = inp.gustKt || 0, rain = inp.rainProb || 0;
+    var depH = inp.depH != null ? inp.depH : FLIGHT.depH;
+    if (gust >= 35) p -= 0.20; else if (gust >= 25) p -= 0.11; else if (gust >= 15) p -= 0.04;
+    if (rain >= 85) p -= 0.15; else if (rain >= 60) p -= 0.08; else if (rain >= 35) p -= 0.03;
+    if (depH >= 15 && depH <= 19) p -= 0.07; else if (depH >= 11 && depH < 15) p -= 0.02;
+    if (inp.inboundLateMin) p -= Math.min(0.18, inp.inboundLateMin * 0.006);
+    p = Math.min(0.98, Math.max(0.55, Math.round(p * 100) / 100));
+    var expDelay = Math.round((1 - p) * 42);
+    if (expDelay < 5) expDelay = 0;
+    var verdict = p >= 0.88 ? "Likely on time" : (p >= 0.75 ? "Minor delay possible" : "Delay risk");
+    return { onTimeProb: p, expDelay: expDelay, verdict: verdict };
+  }
+  function estimateFactors(inp){
+    inp = inp || {}; var f = [];
+    f.push(inp.gustKt != null ? "Gusts " + Math.round(inp.gustKt) + " kt" : "Gusts —");
+    f.push(inp.rainProb != null ? "Rain " + Math.round(inp.rainProb) + "%" : "Rain —");
+    f.push(inp.depH >= 15 && inp.depH <= 19 ? "Evening peak" : "Off-peak");
+    return f;
+  }
+
+  /* Flight timeline: schedule stages, nudged by a live fix when one is present. */
+  function timelineFor(t){
+    var openD = new Date(t.day.getTime() - 86400000);
+    openD.setHours(FLIGHT.checkinOpenH, FLIGHT.checkinOpenM, 0, 0);
+    return [
+      { key: "checkin", label: "Check-in", time: openD },
+      { key: "closes", label: "Closes", time: new Date(t.day.getTime() + (FLIGHT.checkinCloseH * 60 + FLIGHT.checkinCloseM) * 60000) },
+      { key: "boarding", label: "Boarding", time: new Date(t.dep.getTime() - 40 * 60000) },
+      { key: "departs", label: "Departs", time: new Date(t.dep.getTime()) },
+      { key: "lands", label: "Lands", time: new Date(t.arr.getTime()) },
+      { key: "gate", label: "At gate", time: new Date(t.arr.getTime() + 15 * 60000) }
+    ];
+  }
+  function timelineState(now, t, ac){
+    var st = timelineFor(t), doneCount = 0, current = null;
+    var prog = ac ? routeProgress(ac.lat, ac.lon) : 0;
+    for (var i = 0; i < st.length; i++){
+      var done = now.getTime() >= st[i].time.getTime();
+      if (ac && st[i].key === "departs" && !ac.on_ground) done = true;
+      if (ac && st[i].key === "lands" && ac.on_ground && prog > 0.8) done = true;
+      st[i].done = done; st[i].now = false;
+      if (done) doneCount++;
+    }
+    for (var j = 0; j < st.length; j++){ if (!st[j].done){ st[j].now = true; current = st[j]; break; } }
+    return { stages: st, doneCount: doneCount, current: current };
+  }
+
+  /* Destination + departure weather (Open-Meteo, keyless, CORS-open). */
+  var WX = { state: "idle", urt: null, dmk: null };
+  function wxUrl(lat, lon){
+    return "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
+      "&current=temperature_2m,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,wind_gusts_10m&timezone=Asia%2FBangkok&forecast_days=2&wind_speed_unit=kn";
+  }
+  function loadWeather(){
+    if (WX.state === "loading" || WX.state === "ok") return;
+    WX.state = "loading";
+    Promise.all([
+      fetch(wxUrl(9.1326, 99.1356)).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+      fetch(wxUrl(13.9126, 100.607)).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    ]).then(function(a){
+      WX.urt = parseWx(a[0]); WX.dmk = parseWx(a[1]);
+      WX.state = (WX.urt || WX.dmk) ? "ok" : "fail";
+      render();
+    }).catch(function(){ WX.state = "fail"; render(); });
+  }
+
+  /* Aircraft profile for the hex the live feed reports (adsbdb, keyless, CORS-open). */
+  var ACX = { hex: "", state: "idle", data: null };
+  function loadAircraftProfile(hex){
+    if (!hex) return;
+    hex = String(hex).toLowerCase();
+    if (ACX.hex === hex) return;
+    ACX.hex = hex; ACX.state = "loading"; ACX.data = null;
+    fetch("https://api.adsbdb.com/v0/aircraft/" + encodeURIComponent(hex))
+      .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(j){
+        var a = j && j.response && j.response.aircraft;
+        if (!a) throw new Error("no aircraft record");
+        ACX.data = a; ACX.state = "ok"; render();
+      })
+      .catch(function(){ if (ACX.hex === hex){ ACX.state = "fail"; render(); } });
+  }
+
+  /* Desktop/phone notifications while the page is open. */
+  var ALERT_KEYS = {
+    "None": [],
+    "Check-in": ["closes", "boarding"],
+    "Changes": ["departs", "lands", "gate"],
+    "All": ["checkin", "closes", "boarding", "departs", "lands", "gate"]
+  };
+  function notificationsSupported(){ return typeof Notification !== "undefined"; }
+  function askNotifyPermission(){
+    if (!notificationsSupported() || Notification.permission !== "default") return;
+    try { Notification.requestPermission(); } catch(e){}
+  }
+  function fireAlert(key, title, body){
+    var allow = ALERT_KEYS[state.notify] || [];
+    if (allow.indexOf(key) < 0) return;
+    if (!notificationsSupported() || Notification.permission !== "granted") return;
+    state.fired = state.fired || {};
+    if (state.fired[key]) return;
+    state.fired[key] = 1; saveState();
+    try { new Notification(title, { body: body, tag: "byair-" + key }); } catch(e){}
+  }
+
+  function renderTimeline(now, t, ac){
+    var ts = timelineState(now, t, ac), html = "";
+    for (var i = 0; i < ts.stages.length; i++){
+      var s = ts.stages[i];
+      html += '<div class="tl-step' + (s.done ? " done" : "") + (s.now ? " now" : "") + '"><div class="tl-dot"></div><div class="tl-lbl">' + s.label + '</div><div class="tl-tm">' + fmtClock(s.time) + '</div></div>';
+    }
+    $("#tlRow").innerHTML = html;
+    var pill = $("#tlPill");
+    if (ts.current){ pill.textContent = ts.current.label + " next"; pill.className = "tl-pill"; }
+    else { pill.textContent = "At gate"; pill.className = "tl-pill on"; }
+    var curKey = ts.current ? ts.current.key : "gate";
+    var curLabel = ts.current ? ts.current.label : "At gate";
+    if (!state.lastStage){ state.lastStage = curKey; saveState(); }
+    else if (state.lastStage !== curKey){
+      state.lastStage = curKey; saveState();
+      fireAlert(curKey, FLIGHT.code + " · " + curLabel, curLabel + " — schedule stage reached on your flight page.");
+    }
+  }
+
+  function renderAircraftCard(now, t, ac){
+    var badge = $("#acBadge");
+    var hx = ac ? (ac.icao24 || ac.hex || "") : "";
+    if (ac && hx) loadAircraftProfile(hx);
+    var d = (ac && ACX.data) ? ACX.data : null;
+    if (ac){
+      badge.textContent = ac.on_ground ? "On ground" : "Airborne";
+      badge.className = "ac-badge" + (ac.on_ground ? "" : " on");
+    } else {
+      badge.textContent = "Waiting"; badge.className = "ac-badge";
+    }
+    $("#acReg").textContent  = d ? (d.registration || "—") : "—";
+    $("#acType").textContent = d ? ((d.type || "—") + (d.icao_type ? " · " + d.icao_type : "")) : "—";
+    $("#acOp").textContent   = d ? (d.registered_owner || "—") : "—";
+    $("#acHex").textContent  = (ac && hx) ? String(d && d.mode_s ? d.mode_s : hx).toUpperCase() : "—";
+    $("#acMake").textContent = d ? (d.manufacturer || "—") : "—";
+    $("#acLegs").textContent = d ? "Not in feed" : "—";
+    if (d) $("#acNote").innerHTML = "<b>" + (d.registration || "This aircraft") + "</b> matched from the live ADS-B signal; profile from adsbdb. Earlier legs of the same airframe aren't in the free feed.";
+    else if (ac) $("#acNote").textContent = "Live transponder picked up — tail number and type are still resolving.";
+    else $("#acNote").textContent = "Tail number and type appear here once ADS-B picks up this flight's aircraft. Earlier legs of the same airframe aren't in the free feed.";
+  }
+
+  function renderWeatherCard(now, t){
+    if (WX.state === "idle"){ loadWeather(); $("#wxLine").textContent = "Loading the forecast for Surat Thani (URT) and Don Mueang (DMK)…"; return; }
+    if (WX.state === "loading"){ $("#wxLine").textContent = "Loading the forecast for Surat Thani (URT) and Don Mueang (DMK)…"; return; }
+    if (WX.state === "fail"){ $("#wxLine").textContent = "Forecast unavailable right now — the rest of the page still works."; return; }
+    var arr = wxAtHour(WX.urt, t, FLIGHT.arrH), dep = wxAtHour(WX.dmk, t, FLIGHT.depH);
+    var temp = (arr && arr.temp != null) ? Math.round(arr.temp) : ((WX.urt && WX.urt.temp != null) ? Math.round(WX.urt.temp) : null);
+    $("#wxTemp").textContent = temp != null ? temp + "°" : "—";
+    $("#wxRain").textContent = (arr && arr.rain != null) ? Math.round(arr.rain) + "%" : "—";
+    $("#wxGust").textContent = (arr && arr.gust != null) ? Math.round(arr.gust) + " kt" : "—";
+    var line = "Arrival <b>URT " + fmtClock(t.arr) + "</b>: " + $("#wxTemp").textContent + ", rain " + $("#wxRain").textContent + ", gusts " + $("#wxGust").textContent;
+    if (dep) line += " · Departure <b>DMK " + fmtClock(t.dep) + "</b>: gusts " + (dep.gust != null ? Math.round(dep.gust) + " kt" : "—") + ", rain " + (dep.rain != null ? Math.round(dep.rain) + "%" : "—");
+    $("#wxLine").innerHTML = line;
+  }
+
+  var SHARE_URL = "https://ct1730.github.io/byair-web/";
+  function shareText(t){
+    return FLIGHT.code + " · DMK → URT · " + fmtDateLabel(t.day) + " · " + fmtClock(t.dep) + "→" + fmtClock(t.arr) + " — live status, map and delay-risk estimate: " + SHARE_URL;
+  }
+  function renderShare(now, t){
+    $("#shareWa").href = "https://wa.me/?text=" + encodeURIComponent(shareText(t));
+    $("#shareTg").href = "https://t.me/share/url?url=" + encodeURIComponent(SHARE_URL) + "&text=" + encodeURIComponent(FLIGHT.code + " · DMK→URT · " + fmtClock(t.dep) + "→" + fmtClock(t.arr));
+    $("#shareCopy").setAttribute("data-text", shareText(t));
+  }
+
   function renderLive(now, t){
     var chip = $("#liveChip"), chipTxt = $("#liveText"), card = $("#liveCard");
     var planeEl = document.querySelector(".plane-o");
@@ -659,10 +966,10 @@
 
   /* ---------- state ---------- */
   var LS = "byair.v1";
-  var state = { checkedIn: false, notify: "None", unlocked: false };
+  var state = { checkedIn: false, notify: "None", fired: {}, lastStage: "" };
   try {
     var raw = localStorage.getItem(LS);
-    if (raw) { var p = JSON.parse(raw); if (p && typeof p === "object"){ state.checkedIn = !!p.checkedIn; state.notify = p.notify || "None"; state.unlocked = !!p.unlocked; } }
+    if (raw) { var p = JSON.parse(raw); if (p && typeof p === "object"){ state.checkedIn = !!p.checkedIn; state.notify = p.notify || "None"; state.fired = (p.fired && typeof p.fired === "object") ? p.fired : {}; state.lastStage = p.lastStage || ""; } }
   } catch(e){}
   function saveState(){
     try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e){}
@@ -747,24 +1054,27 @@
     /* notifications label */
     $("#notifyVal").textContent = state.notify + " ›";
 
-    /* prediction */
-    if (state.unlocked){
-      var seed = FLIGHT.code + "|" + t.day.toISOString().slice(0,10);
-      var pr = predictDelay(seed);
-      $("#prediction").classList.add("show");
-      $("#prPct").innerHTML = Math.round(pr.onTimeProb * 100) + "<small>% on time</small>";
-      var pctEl = $("#prPct"); pctEl.firstChild.nodeValue = Math.round(pr.onTimeProb * 100);
-      $("#prVerdict").textContent = pr.verdict;
-      $("#prFill").style.width = Math.round(pr.onTimeProb * 100) + "%";
-      $("#prDelay").textContent = (pr.expDelay > 0 ? "~" + pr.expDelay + " min" : "none expected");
-      $("#prUpdate").textContent = fmtClock(now);
-      $("#unlockBtn").style.display = "none";
-    } else {
-      $("#prediction").classList.remove("show");
-      $("#unlockBtn").style.display = "";
-    }
+    /* transparent delay-risk estimate — always visible, no lock */
+    var depWx = (WX.state === "ok") ? wxAtHour(WX.dmk, t, FLIGHT.depH) : null;
+    if (!depWx && WX.dmk) depWx = { gust: WX.dmk.gust, rain: null };
+    var estIn = { gustKt: (depWx && depWx.gust != null) ? depWx.gust : null, rainProb: (depWx && depWx.rain != null) ? depWx.rain : null, depH: FLIGHT.depH };
+    var pr = estimateDelay(estIn);
+    $("#prBadge").textContent = (WX.state === "ok") ? "Weather-adjusted" : "Schedule only";
+    $("#prediction").classList.add("show");
+    $("#prPct").innerHTML = Math.round(pr.onTimeProb * 100) + "<small>% on time</small>";
+    var pctEl = $("#prPct"); pctEl.firstChild.nodeValue = Math.round(pr.onTimeProb * 100);
+    $("#prVerdict").textContent = pr.verdict;
+    $("#prFill").style.width = Math.round(pr.onTimeProb * 100) + "%";
+    $("#prDelay").textContent = (pr.expDelay > 0 ? "~" + pr.expDelay + " min" : "none expected");
+    $("#prUpdate").textContent = fmtClock(now);
+    $("#prFactors").innerHTML = estimateFactors(estIn).map(function(x){ return '<span class="pr-chip">' + x + '</span>'; }).join("");
 
     renderLive(now, t);
+    var acLive = freshAircraft(t.day);
+    renderTimeline(now, t, acLive);
+    renderAircraftCard(now, t, acLive);
+    renderWeatherCard(now, t);
+    renderShare(now, t);
   }
 
   /* ---------- events ---------- */
@@ -792,13 +1102,27 @@
   $$("#notifyOpts .opt").forEach(function(o){
     o.addEventListener("click", function(){
       state.notify = o.getAttribute("data-val"); saveState(); render(); closeSheet();
+      if (state.notify !== "None") askNotifyPermission();
       toast(state.notify === "None" ? "Notifications off" : "Alerts: " + state.notify);
     });
   });
 
-  $("#unlockBtn").addEventListener("click", function(){
-    state.unlocked = true; saveState(); render();
-    toast("Prediction unlocked");
+  function copyShare(){
+    var t = TIMES || buildTimes(nowDate());
+    var text = shareText(t);
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("Share text copied"); }, function(){ toast("Could not copy"); });
+    } else { toast("Share text copied"); }
+  }
+  $("#shareBtn").addEventListener("click", copyShare);
+  $("#shareCopy").addEventListener("click", copyShare);
+  $("#shareWa").addEventListener("click", function(){
+    var t = TIMES || buildTimes(nowDate());
+    this.href = "https://wa.me/?text=" + encodeURIComponent(shareText(t));
+  });
+  $("#shareTg").addEventListener("click", function(){
+    var t = TIMES || buildTimes(nowDate());
+    this.href = "https://t.me/share/url?url=" + encodeURIComponent(SHARE_URL) + "&text=" + encodeURIComponent(FLIGHT.code + " · DMK→URT · " + fmtClock(t.dep) + "→" + fmtClock(t.arr));
   });
 
   $("#backBtn").addEventListener("click", function(){ toast("Back to flights"); });
@@ -854,12 +1178,20 @@
     aok(!$("#sheet").classList.contains("show"), "sheet closes");
     aok($("#notifyVal").textContent === "All ›", "notify label " + $("#notifyVal").textContent);
     aok(readLS().notify === "All", "notify persisted");
-    /* predict unlock */
-    $("#unlockBtn").click();
+    /* estimate card */
     var pct = parseInt($("#prPct").firstChild.nodeValue, 10);
     aok($("#prediction").classList.contains("show"), "prediction visible");
     aok(pct >= 55 && pct <= 98, "prediction pct " + pct);
-    aok(readLS().unlocked === true, "unlock persisted");
+    aok($$("#prFactors .pr-chip").length >= 2, "factors shown");
+    /* timeline / aircraft / weather / share cards */
+    aok($$("#tlRow .tl-step").length === 6, "timeline steps");
+    aok($("#tlPill").textContent.length > 2, "timeline pill");
+    aok($$("#tlRow .tl-step.done").length >= 1, "timeline has a done stage");
+    aok($("#acReg").textContent.length > 0 && $("#acHex").textContent.length > 0, "aircraft card fields");
+    aok($("#wxLine").textContent.length > 0, "weather line");
+    aok($("#shareWa").href.indexOf("wa.me") > 0, "whatsapp link");
+    aok($("#shareTg").href.indexOf("t.me/share") > 0, "telegram link");
+    aok($("#shareCopy").getAttribute("data-text").indexOf("ct1730.github.io") > 0, "share text");
     /* details accordion */
     document.querySelector("#detailsBox summary").click();
     aok($("#detailsBox").hasAttribute("open"), "details open");
@@ -909,6 +1241,59 @@
     ok(fmtDateLabel(t0.day) === "Fri 18 Dec", "date label " + fmtDateLabel(t0.day));
     ok(fmtRel(new Date(2026,11,18,16,45), new Date(2026,11,18,14,21)) === "in 2h 24m", "rel 1");
     ok(fmtRel(new Date(2026,11,18,16,0), new Date(2026,11,18,14,21)) === "in 1h 39m", "rel 2");
+    /* estimate heuristic: monotonic, bounded, qualitative */
+    var eCalm = estimateDelay({ gustKt: 0, rainProb: 0, depH: 9 });
+    var eWild = estimateDelay({ gustKt: 40, rainProb: 95, depH: 16 });
+    ok(eCalm.onTimeProb === 0.9 && eCalm.expDelay === 0, "est calm " + eCalm.onTimeProb + "/" + eCalm.expDelay);
+    ok(eWild.onTimeProb === 0.55 && eWild.expDelay === 19, "est wild " + eWild.onTimeProb + "/" + eWild.expDelay);
+    ok(eWild.onTimeProb < eCalm.onTimeProb, "est ordering");
+    ok(estimateDelay({ depH: 16 }).onTimeProb < estimateDelay({ depH: 9 }).onTimeProb, "peak penalty");
+    var estMono = true, estLo = 1;
+    for (var g2 = 0; g2 <= 50; g2 += 5){
+      var ep = estimateDelay({ gustKt: g2, rainProb: 50, depH: FLIGHT.depH }).onTimeProb;
+      if (ep > estLo + 1e-9) estMono = false;
+      estLo = ep;
+    }
+    ok(estMono, "est gust monotonic");
+    var estF = estimateFactors({ gustKt: 12, rainProb: 40, depH: 16 });
+    ok(estF.length === 3 && estF[2] === "Evening peak", "est factors");
+    ok(estimateFactors({ depH: 9 })[0].indexOf("—") > 0, "est factors missing");
+    /* timeline: six ordered stages, clock-driven, live override */
+    var tl0 = timelineFor(t0);
+    ok(tl0.length === 6, "tl count");
+    var tlOrd = true;
+    for (var q2 = 1; q2 < tl0.length; q2++){ if (tl0[q2].time.getTime() <= tl0[q2 - 1].time.getTime()) tlOrd = false; }
+    ok(tlOrd, "tl ordered");
+    ok(tl0[0].time.getDate() === 17 && tl0[0].time.getHours() === 19, "checkin opens prev day 19:00");
+    ok(tl0[1].time.getTime() === new Date(2026,11,18,16,0).getTime(), "checkin closes 16:00");
+    ok(tl0[2].time.getTime() === t0.dep.getTime() - 40 * 60000, "boarding dep-40");
+    ok(tl0[5].time.getTime() === t0.arr.getTime() + 15 * 60000, "gate arr+15");
+    var tsA = timelineState(new Date(2026,11,18,14,20), t0, null);
+    ok(tsA.doneCount === 1 && tsA.current.key === "closes", "tl state 14:20");
+    var tsB = timelineState(new Date(2026,11,18,17,30), t0, null);
+    ok(tsB.doneCount === 4 && tsB.current.key === "lands", "tl state 17:30");
+    var tsC = timelineState(new Date(2026,11,19,9,0), t0, null);
+    ok(tsC.doneCount === 6 && tsC.current === null, "tl state after");
+    var tsD = timelineState(new Date(2026,11,18,16,0), t0, { lat: 11.7, lon: 99.95, on_ground: false });
+    ok(tsD.stages[3].done === true && tsD.stages[3].time.getTime() > new Date(2026,11,18,16,0).getTime(), "tl live departs early");
+    var tsMono = true, prevD = -1;
+    for (var s2 = 0; s2 < 200; s2++){
+      var tsn = timelineState(new Date(baseNow.getTime() + s2 * 660000), t0, null);
+      if (tsn.doneCount < prevD) tsMono = false;
+      prevD = tsn.doneCount;
+    }
+    ok(tsMono, "tl done monotonic");
+    /* weather parsing + hour lookup */
+    var wsyn = { current: { temperature_2m: 28.4, wind_gusts_10m: 14 }, hourly: { time: ["2026-12-18T18:00", "2026-12-18T19:00"], temperature_2m: [27.1, 26.2], precipitation_probability: [64, 41], wind_gusts_10m: [22, 18] } };
+    var wp = parseWx(wsyn);
+    ok(wp && wp.gust === 14 && wp.ht.length === 2, "wx parse");
+    var wh = wxAtHour(wp, t0, FLIGHT.arrH);
+    ok(wh && Math.round(wh.temp) === 27 && wh.rain === 64 && Math.round(wh.gust) === 22, "wx hour lookup");
+    ok(wxAtHour(wp, t0, 3) === null, "wx hour miss");
+    ok(parseWx(null) === null && parseWx({}) === null, "wx parse rejects");
+    /* share text mentions code + URL */
+    var stTxt = shareText(t0);
+    ok(stTxt.indexOf("SL746") === 0 && stTxt.indexOf("ct1730.github.io/byair-web") > 0, "share text");
     var pre = document.createElement("pre");
     pre.id = "selftest"; pre.textContent = fails.length ? ("SELFTEST FAIL " + (checks - fails.length) + "/" + checks + " :: " + fails.slice(0,5).join(",")) : ("SELFTEST PASS " + checks + "/" + checks);
     document.body.appendChild(pre);
