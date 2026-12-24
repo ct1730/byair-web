@@ -1,9 +1,11 @@
 {
  "callsign": "TLM746",
- "fetched_at": 1797652129,
- "fetched_at_iso": "2026-12-19T03:48:49+00:00",
+ "fetched_at": 1798143047,
+ "fetched_at_iso": "2026-12-24T20:10:47+00:00",
  "aircraft": null,
  "last_known": null,
  "status": "no_signal",
- "errors": []
+ "errors": [
+  "from_adsblol: HTTPError: HTTP Error 429: Too Many Requests"
+ ]
 }
