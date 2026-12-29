@@ -1,26 +1,8 @@
 {
  "callsign": "TLM746",
- "fetched_at": 1798538383,
- "fetched_at_iso": "2026-12-29T09:59:43+00:00",
- "aircraft": {
-  "source": "OpenSky Network",
-  "icao24": "8832aa",
-  "callsign": "TLM746",
-  "origin_country": "Thailand",
-  "time_position": 1798538367,
-  "last_contact": 1798538367,
-  "lon": 100.41,
-  "lat": 13.8843,
-  "baro_alt_m": 1600.2,
-  "on_ground": false,
-  "velocity_mps": 159.37,
-  "true_track": 274.07,
-  "vertical_rate_mps": 5.53,
-  "geo_alt_m": 1661.16,
-  "squawk": "3303",
-  "spi": false,
-  "position_source": 0
- },
+ "fetched_at": 1798566630,
+ "fetched_at_iso": "2026-12-29T17:50:30+00:00",
+ "aircraft": null,
  "last_known": {
   "source": "OpenSky Network",
   "icao24": "8832aa",
@@ -41,6 +23,6 @@
   "position_source": 0,
   "seen_at": 1798538383
  },
- "status": "ok",
+ "status": "no_signal",
  "errors": []
 }
